@@ -1,4 +1,5 @@
 import os, secrets
+import calendar
 from datetime import date, datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
@@ -40,6 +41,28 @@ class Workout(db.Model):
 def today_india():
     return (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).date()
 
+
+
+class Attendance(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    day = db.Column(db.Date, nullable=False)
+    __table_args__ = (db.UniqueConstraint("user_id", "day"),)
+
+
+def attended_days():
+    return {a.day for a in Attendance.query.filter_by(user_id=current_user.id)}
+
+
+def get_streak(days):
+    day = today_india()
+    if day not in days:
+        day -= timedelta(days=1)
+    count = 0
+    while day in days:
+        count += 1
+        day -= timedelta(days=1)
+    return count
 
 
 @login_manager.user_loader
@@ -108,7 +131,7 @@ def forgot():
 @login_required
 def dashboard():
     total = Workout.query.filter_by(user_id=current_user.id).count()
-    return render_template("dashboard.html", total=total)
+    return render_template("dashboard.html", total=total, streak=get_streak(attended_days()))
 
 
 @app.route("/workouts", methods=["GET", "POST"])
@@ -144,6 +167,26 @@ def delete_workout(item_id):
     db.session.commit()
     flash("Workout deleted.", "info")
     return redirect(url_for("workouts"))
+
+
+
+@app.route("/attendance", methods=["GET", "POST"])
+@login_required
+def attendance():
+    today = today_india()
+    if request.method == "POST":
+        entry = Attendance.query.filter_by(user_id=current_user.id, day=today).first()
+        if entry:
+            db.session.delete(entry)
+        else:
+            db.session.add(Attendance(user_id=current_user.id, day=today))
+        db.session.commit()
+        return redirect(url_for("attendance"))
+    days = attended_days()
+    return render_template("attendance.html", today=today, streak=get_streak(days),
+                           weeks=calendar.monthcalendar(today.year, today.month),
+                           present={d.day for d in days if (d.year, d.month) == (today.year, today.month)})
+
 
 
 @app.route("/logout", methods=["POST"])

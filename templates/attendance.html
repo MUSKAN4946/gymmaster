@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card form">
+  <h2>{{ today.strftime("%B %Y") }}</h2>
+  <p>Current streak: <b>{{ streak }} days</b></p>
+  <div class="cal">
+    {% for d in ["Mo","Tu","We","Th","Fr","Sa","Su"] %}<small>{{ d }}</small>{% endfor %}
+    {% for week in weeks %}{% for d in week %}
+      <span class="{{ 'present' if d in present }} {{ 'today' if d == today.day }}">{{ d or "" }}</span>
+    {% endfor %}{% endfor %}
+  </div>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn">{{ "Undo Today" if today.day in present else "Mark Today Present" }}</button>
+  </form>
+  <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</div>
+{% endblock %}

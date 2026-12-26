@@ -6,6 +6,6 @@
   <p>Ready for today's workout?</p>
 </header>
 <main class="grid">
-  <a class="card" href="{{ url_for('workouts') }}"><span>{{ icon("dumbbell", 32) }}</span><h3>Workouts</h3><p>{{ total }} logged. Tap to add.</p></a>
+    <a class="card" href="{{ url_for('attendance') }}"><span>{{ icon("calendar", 32) }}</span><h3>Streak</h3><p>{{ streak }} days. Tap to mark.</p></a>
 </main>
 {% endblock %}
