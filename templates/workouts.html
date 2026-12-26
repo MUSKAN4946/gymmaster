@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block content %}
+<form class="card form" method="post">
+  <h2>Log Workout</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <select name="exercise">{% for e in exercises %}<option>{{ e }}</option>{% endfor %}</select>
+  <input type="number" name="sets" placeholder="Sets" min="1" max="20" required>
+  <input type="number" name="reps" placeholder="Reps" min="1" max="200" required>
+  <input type="number" name="weight" placeholder="Weight (kg)" min="0" max="500" step="0.5" required>
+  <input type="date" name="day" value="{{ today }}" max="{{ today }}" required>
+  <button class="btn">Save Workout</button>
+  <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</form>
+<main class="list">
+  {% for w in items %}
+  <div class="card row">
+    <div><h3>{{ w.exercise }}</h3><p>{{ w.sets }} sets x {{ w.reps }} reps · {{ w.weight }} kg · {{ w.day.strftime("%d %b %Y") }}</p></div>
+    <form method="post" action="{{ url_for('delete_workout', item_id=w.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="icon" aria-label="Delete">{{ icon("trash", 18) }}</button>
+    </form>
+  </div>
+  {% else %}
+  <p>No workouts yet. Add your first one.</p>
+  {% endfor %}
+</main>
+{% endblock %}

@@ -8,14 +8,15 @@
   {% if mode == "forgot" %}<input name="code" placeholder="Recovery code" required>{% endif %}
   <div class="pass">
     <input type="password" name="password" placeholder="{{ 'New password' if mode == 'forgot' else 'Password' }}" minlength="6" required>
-    <button type="button" onclick="togglePassword(this)" aria-label="Show password">👁️</button>
+    <button type="button" onclick="togglePassword(this)" aria-label="Show password"><span class="show">{{ icon("eye", 20) }}</span><span class="hide">{{ icon("eyeoff", 20) }}</span></button>
+    {% from "icons.html" import icon %}
   </div>
   {% if mode == "login" %}
     <label><input type="checkbox" name="remember"> Remember me</label>
     <a href="{{ url_for('forgot') }}">Forgot password?</a>
   {% endif %}
   <button class="btn">{{ {"signup": "Sign Up", "login": "Login", "forgot": "Reset"}[mode] }}</button>
-  {% if mode == "login" %}<a href="{{ url_for('signup') }}">New ho? Sign Up</a>
-  {% else %}<a href="{{ url_for('login') }}">Login par jao</a>{% endif %}
+  {% if mode == "login" %}<a href="{{ url_for('signup') }}">Sign Up</a>
+  {% else %}<a href="{{ url_for('login') }}">Back to Login</a>{% endif %}
 </form>
 {% endblock %}

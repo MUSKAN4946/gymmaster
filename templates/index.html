@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {% block content %}
 <header>
   <span class="tag">Your fitness, organised</span>
   <h1>Train smart.<br><b>Track everything.</b></h1>
-  <p>Workouts, attendance aur progress, sab ek jagah.</p>
+  <p>Workouts, attendance and progress, all in one place.</p>
   <a class="btn" href="{{ url_for('signup') }}">Join Now</a>
 </header>
 <main class="grid">
-  <div class="card"><span>🏋️</span><h3>Workout Log</h3><p>Har set aur rep track karo.</p></div>
-  <div class="card"><span>📅</span><h3>Attendance</h3><p>Apni gym streak banao.</p></div>
-  <div class="card"><span>📈</span><h3>Progress</h3><p>Improvement charts mein dekho.</p></div>
+  <div class="card"><span>{{ icon("dumbbell", 32) }}</span><h3>Workout Log</h3><p>Track every set and rep.</p></div>
+  <div class="card"><span>{{ icon("calendar", 32) }}</span><h3>Attendance</h3><p>Build your gym streak.</p></div>
+  <div class="card"><span>{{ icon("chart", 32) }}</span><h3>Progress</h3><p>See your improvement in charts.</p></div>
 </main>
 {% endblock %}

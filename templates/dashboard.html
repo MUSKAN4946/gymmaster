@@ -1,13 +1,11 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {% block content %}
 <header>
-  <h2>Hi, {{ current_user.name }} 💪</h2>
-  <p>Aaj ka workout shuru karein?</p>
+  <h2>Hi, {{ current_user.name }}</h2>
+  <p>Ready for today's workout?</p>
 </header>
 <main class="grid">
-  <div class="card"><span>🏋️</span><h3>Workouts</h3><p>Coming soon</p></div>
-  <div class="card"><span>🔥</span><h3>Streak</h3><p>Coming soon</p></div>
-  <div class="card"><span>📈</span><h3>Progress</h3><p>Coming soon</p></div>
-  <div class="card"><span>🥗</span><h3>BMI & Diet</h3><p>Coming soon</p></div>
+  <a class="card" href="{{ url_for('workouts') }}"><span>{{ icon("dumbbell", 32) }}</span><h3>Workouts</h3><p>{{ total }} logged. Tap to add.</p></a>
 </main>
 {% endblock %}

@@ -1,3 +1,4 @@
+{% from "icons.html" import icon %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +12,7 @@
   <nav>
     <a class="logo" href="{{ url_for('home') }}">Gym<b>Master</b></a>
     <div class="links">
-      <button class="icon" onclick="toggleTheme()" aria-label="Change theme">🌓</button>
+      <button class="icon" onclick="toggleTheme()" aria-label="Change theme">{{ icon("theme", 18) }}</button>
       {% if current_user.is_authenticated %}
         <form method="post" action="{{ url_for('logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -33,8 +34,10 @@
     }
     function togglePassword(btn) {
       const box = btn.previousElementSibling;
-      box.type = box.type === "password" ? "text" : "password";
-      btn.textContent = box.type === "password" ? "👁️" : "🙈";
+      const show = box.type === "password";
+      box.type = show ? "text" : "password";
+      btn.classList.toggle("on", show);
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
     }
   </script>
 </body>

@@ -1,7 +1,8 @@
 import os, secrets
+from datetime import date, datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from flask_wtf import CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -22,6 +23,25 @@ class User(UserMixin, db.Model):
     recovery = db.Column(db.String(256), nullable=False)
 
 
+EXERCISES = ["Bench Press", "Squat", "Deadlift", "Shoulder Press", "Bicep Curl",
+             "Tricep Pushdown", "Lat Pulldown", "Leg Press", "Push Up", "Plank"]
+
+
+class Workout(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    exercise = db.Column(db.String(60), nullable=False)
+    sets = db.Column(db.Integer, nullable=False)
+    reps = db.Column(db.Integer, nullable=False)
+    weight = db.Column(db.Float, nullable=False)
+    day = db.Column(db.Date, nullable=False)
+
+
+def today_india():
+    return (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).date()
+
+
+
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
@@ -30,7 +50,7 @@ def load_user(user_id):
 def new_code(user):
     code = secrets.token_hex(4).upper()
     user.recovery = generate_password_hash(code)
-    flash(f"Recovery code: {code} (ise abhi likh lo, dobara nahi dikhega)", "info")
+    flash(f"Recovery code: {code} (Save it now, it will not be shown again)", "info")
 
 
 @app.route("/")
@@ -45,9 +65,9 @@ def signup():
         email = request.form["email"].strip().lower()
         password = request.form["password"]
         if not name or not email or len(password) < 6:
-            flash("Saari details bharo, password 6+ characters.", "error")
+            flash("Fill in all details. Password needs 6+ characters., password 6+ characters.", "error")
         elif User.query.filter_by(email=email).first():
-            flash("Ye email pehle se registered hai.", "error")
+            flash("This email is already registered.", "error")
         else:
             user = User(name=name, email=email, password=generate_password_hash(password))
             new_code(user)
@@ -65,7 +85,7 @@ def login():
         if user and check_password_hash(user.password, request.form["password"]):
             login_user(user, remember="remember" in request.form)
             return redirect(url_for("dashboard"))
-        flash("Email ya password galat hai.", "error")
+        flash("Incorrect email or password.", "error")
     return render_template("auth.html", mode="login")
 
 
@@ -80,14 +100,50 @@ def forgot():
             new_code(user)
             db.session.commit()
             return redirect(url_for("login"))
-        flash("Email ya recovery code galat hai.", "error")
+        flash("Incorrect email or recovery code.", "error")
     return render_template("auth.html", mode="forgot")
 
 
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html")
+    total = Workout.query.filter_by(user_id=current_user.id).count()
+    return render_template("dashboard.html", total=total)
+
+
+@app.route("/workouts", methods=["GET", "POST"])
+@login_required
+def workouts():
+    if request.method == "POST":
+        exercise = request.form.get("exercise")
+        sets = request.form.get("sets", type=int)
+        reps = request.form.get("reps", type=int)
+        weight = request.form.get("weight", type=float)
+        try:
+            day = date.fromisoformat(request.form.get("day", ""))
+        except ValueError:
+            day = None
+        if (exercise in EXERCISES and sets and 0 < sets <= 20 and reps and 0 < reps <= 200
+                and weight is not None and 0 <= weight <= 500 and day and day <= today_india()):
+            db.session.add(Workout(user_id=current_user.id, exercise=exercise,
+                                   sets=sets, reps=reps, weight=weight, day=day))
+            db.session.commit()
+            flash("Workout saved.", "info")
+        else:
+            flash("Please enter valid workout details.", "error")
+        return redirect(url_for("workouts"))
+    items = Workout.query.filter_by(user_id=current_user.id).order_by(Workout.day.desc(), Workout.id.desc()).all()
+    return render_template("workouts.html", items=items, exercises=EXERCISES, today=today_india())
+
+
+@app.route("/workouts/<int:item_id>/delete", methods=["POST"])
+@login_required
+def delete_workout(item_id):
+    item = Workout.query.filter_by(id=item_id, user_id=current_user.id).first_or_404()
+    db.session.delete(item)
+    db.session.commit()
+    flash("Workout deleted.", "info")
+    return redirect(url_for("workouts"))
 
 
 @app.route("/logout", methods=["POST"])
