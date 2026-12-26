@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="card form" method="post">
+  <h2>BMI & Diet</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="number" name="age" placeholder="Age" min="18" max="80" required>
+  <input type="number" name="height" placeholder="Height (cm)" min="120" max="220" required>
+  <input type="number" name="weight" placeholder="Weight (kg)" min="35" max="250" step="0.1" required>
+  <select name="gender"><option value="female">Female</option><option value="male">Male</option></select>
+  <select name="activity"><option value="light">Light activity</option><option value="moderate">Moderate activity</option><option value="active">Very active</option></select>
+  <select name="goal"><option value="maintain">Maintain weight</option><option value="lose">Lose weight</option><option value="gain">Gain weight</option></select>
+  <select name="food"><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option></select>
+  <button class="btn">Calculate</button>
+  <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</form>
+{% if result %}
+<section class="list">
+  <div class="card"><p>Your BMI</p><h2>{{ result.bmi }} · {{ result.category }}</h2></div>
+  <div class="card"><p>Estimated daily calories</p><h2>{{ result.calories }} kcal</h2></div>
+  <div class="card"><h3>Sample meal ideas</h3>{% for name, food in result.meals %}<p><b>{{ name }}:</b> {{ food }}</p>{% endfor %}</div>
+  <p>These are general estimates, not medical advice. Consult a doctor or dietitian.</p>
+</section>
+{% endif %}
+{% endblock %}

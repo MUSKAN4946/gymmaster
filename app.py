@@ -207,6 +207,47 @@ def attendance():
 
 
 
+MEALS = {
+    "veg": [("Breakfast", "Poha or oats, milk, one fruit"), ("Lunch", "Roti, dal, sabzi, curd, salad"),
+            ("Snack", "Roasted chana and buttermilk"), ("Dinner", "Rice or roti, paneer or soya, vegetables")],
+    "nonveg": [("Breakfast", "Eggs, toast, one fruit"), ("Lunch", "Roti, chicken curry, curd, salad"),
+               ("Snack", "Roasted chana and buttermilk"), ("Dinner", "Rice, fish or dal, vegetables")],
+}
+
+
+@app.route("/health", methods=["GET", "POST"])
+@login_required
+def health():
+    result = None
+    if request.method == "POST":
+        f = request.form
+        age = f.get("age", type=int)
+        height = f.get("height", type=float)
+        weight = f.get("weight", type=float)
+        if age and height and weight and 18 <= age <= 80 and 120 <= height <= 220 and 35 <= weight <= 250:
+            bmi = weight / (height / 100) ** 2
+            bmr = 10 * weight + 6.25 * height - 5 * age + (5 if f.get("gender") == "male" else -161)
+            factor = {"light": 1.375, "moderate": 1.55, "active": 1.725}.get(f.get("activity"), 1.375)
+            goal = f.get("goal")
+            if goal == "lose" and bmi < 18.5:
+                goal = "maintain"
+                flash("Your BMI is already low, so this shows maintenance calories.", "info")
+            change = {"lose": -300, "gain": 300}.get(goal, 0)
+            category = ("Underweight" if bmi < 18.5 else "Normal" if bmi < 25
+                        else "Overweight" if bmi < 30 else "Obese")
+            result = {"bmi": round(bmi, 1), "category": category,
+                      "calories": round(max(bmr * factor + change, bmr)),
+                      "meals": MEALS.get(f.get("food"), MEALS["veg"])}
+        else:
+            flash("Enter valid details. Age must be 18 to 80.", "error")
+    return render_template("health.html", result=result)
+
+
+
+
+
+
+
 @app.route("/logout", methods=["POST"])
 @login_required
 def logout():
