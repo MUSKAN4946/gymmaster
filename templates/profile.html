@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="card form" method="post">
+  <h2>{{ current_user.name }}</h2>
+  <p>{{ current_user.email }}</p>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Target weight (kg)</label>
+  <input type="number" name="target_weight" min="35" max="250" step="0.1" value="{{ data.target_weight if data }}" required>
+  <label>Gym days per week</label>
+  <input type="number" name="weekly_goal" min="1" max="7" value="{{ data.weekly_goal if data }}" required>
+  {% if data %}
+    <p>This week: <b>{{ done }} / {{ data.weekly_goal }} days</b></p>
+    <progress value="{{ done }}" max="{{ data.weekly_goal }}"></progress>
+  {% endif %}
+  <button class="btn">Save Goals</button>
+  <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</form>
+{% endblock %}

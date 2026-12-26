@@ -244,7 +244,35 @@ def health():
 
 
 
+class Profile(db.Model):
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), primary_key=True)
+    target_weight = db.Column(db.Float, nullable=False)
+    weekly_goal = db.Column(db.Integer, nullable=False)
 
+
+@app.route("/profile", methods=["GET", "POST"])
+@login_required
+def profile():
+    data = db.session.get(Profile, current_user.id)
+    if request.method == "POST":
+        target = request.form.get("target_weight", type=float)
+        goal = request.form.get("weekly_goal", type=int)
+        if target and goal and 35 <= target <= 250 and 1 <= goal <= 7:
+            if not data:
+                data = Profile(user_id=current_user.id)
+                db.session.add(data)
+            data.target_weight, data.weekly_goal = target, goal
+            db.session.commit()
+            flash("Goals saved.", "info")
+            return redirect(url_for("profile"))
+        flash("Please enter valid goals.", "error")
+    monday = today_india() - timedelta(days=today_india().weekday())
+    done = len([d for d in attended_days() if d >= monday])
+    return render_template("profile.html", data=data, done=done)
+
+
+with app.app_context():
+    db.create_all()
 
 
 
