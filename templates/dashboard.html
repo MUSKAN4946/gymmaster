@@ -2,10 +2,12 @@
 {% from "icons.html" import icon %}
 {% block content %}
 <header>
-  <h2>Hi, {{ current_user.name }}</h2>
-  <p>Ready for today's workout?</p>
+  <h1>Hi, <b>{{ current_user.name }}</b></h1>
+  <p>What would you like to do today?</p>
 </header>
 <main class="grid">
-    <a class="card" href="{{ url_for('attendance') }}"><span>{{ icon("calendar", 32) }}</span><h3>Streak</h3><p>{{ streak }} days. Tap to mark.</p></a>
+  <a class="card" href="{{ url_for('workouts') }}"><span>{{ icon("dumbbell", 32) }}</span><h3>Workout Log</h3><p>{{ total }} workout{{ '' if total == 1 else 's' }} logged</p><b class="go">Open →</b></a>
+  <a class="card" href="{{ url_for('attendance') }}"><span>{{ icon("calendar", 32) }}</span><h3>Attendance</h3><p>{{ streak }} day streak</p><b class="go">Open →</b></a>
+  <a class="card" href="{{ url_for('progress') }}"><span>{{ icon("chart", 32) }}</span><h3>Progress</h3><p>Charts and recent workouts</p><b class="go">Open →</b></a>
 </main>
 {% endblock %}

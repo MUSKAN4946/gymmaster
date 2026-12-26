@@ -49,3 +49,16 @@ select { width:100%; padding:14px; border-radius:12px; border:1px solid var(--li
 .cal span { font-size:.9rem; padding:8px 0; border-radius:10px; }
 .cal .today { border:1px solid var(--accent); }
 .cal .present { background:var(--accent); color:var(--on); font-weight:700; }
+
+
+
+.menu { position:sticky; bottom:0; display:flex; justify-content:space-around; padding:10px; background:var(--card); border-top:1px solid var(--line); }
+.menu a { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.8rem; }
+.charts { grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+.charts .card { min-width:0; }
+.chart { position:relative; height:240px; margin-top:12px; }
+
+
+body { background-image:radial-gradient(circle at 50% 0, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%); }
+.grid .card { display:flex; flex-direction:column; min-height:200px; }
+.go { margin-top:auto; padding-top:16px; }

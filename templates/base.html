@@ -25,6 +25,8 @@
   </nav>
   {% for type, msg in get_flashed_messages(with_categories=true) %}<p class="flash {{ type }}">{{ msg }}</p>{% endfor %}
   {% block content %}{% endblock %}
+
+
   <footer>© 2026 GymMaster · Built by Muskan Verma</footer>
   <script>
     function toggleTheme() {

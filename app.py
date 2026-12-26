@@ -78,6 +78,8 @@ def new_code(user):
 
 @app.route("/")
 def home():
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard"))
     return render_template("index.html")
 
 
@@ -127,11 +129,27 @@ def forgot():
     return render_template("auth.html", mode="forgot")
 
 
+def my_workouts():
+    return Workout.query.filter_by(user_id=current_user.id).order_by(Workout.day.desc(), Workout.id.desc()).all()
+
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    total = Workout.query.filter_by(user_id=current_user.id).count()
-    return render_template("dashboard.html", total=total, streak=get_streak(attended_days()))
+    return render_template("dashboard.html", total=len(my_workouts()), streak=get_streak(attended_days()))
+
+
+@app.route("/progress")
+@login_required
+def progress():
+    items = my_workouts()
+    week = [today_india() - timedelta(days=i) for i in range(6, -1, -1)]
+    volume = [sum(w.sets * w.reps * w.weight for w in items if w.day == d) for d in week]
+    by_exercise = {}
+    for w in items:
+        by_exercise[w.exercise] = by_exercise.get(w.exercise, 0) + w.sets
+    return render_template("progress.html", recent=items[:5], labels=[d.strftime("%a") for d in week],
+                           volume=volume, names=list(by_exercise), sets=list(by_exercise.values()))
 
 
 @app.route("/workouts", methods=["GET", "POST"])
