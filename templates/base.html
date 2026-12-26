@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GymMaster</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
+</head>
+<body>
+  <nav>
+    <a class="logo" href="{{ url_for('home') }}">Gym<b>Master</b></a>
+    <div class="links">
+      <button class="icon" onclick="toggleTheme()" aria-label="Change theme">🌓</button>
+      {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="icon">Logout</button>
+        </form>
+      {% else %}
+        <a class="icon" href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% for type, msg in get_flashed_messages(with_categories=true) %}<p class="flash {{ type }}">{{ msg }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+  <footer>© 2026 GymMaster · Built by Muskan Verma</footer>
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("theme", root.dataset.theme);
+    }
+    function togglePassword(btn) {
+      const box = btn.previousElementSibling;
+      box.type = box.type === "password" ? "text" : "password";
+      btn.textContent = box.type === "password" ? "👁️" : "🙈";
+    }
+  </script>
+</body>
+</html>

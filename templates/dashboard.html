@@ -1,18 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <nav><span class="logo">Gym<b>Master</b></span></nav>
-  <form class="card form" method="post" action="{{ url_for('logout') }}">
-    <h2>Hi, {{ user.name }} 💪</h2>
-    <p>Aaj ka workout shuru karein?</p>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button class="btn">Logout</button>
-  </form>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<header>
+  <h2>Hi, {{ current_user.name }} 💪</h2>
+  <p>Aaj ka workout shuru karein?</p>
+</header>
+<main class="grid">
+  <div class="card"><span>🏋️</span><h3>Workouts</h3><p>Coming soon</p></div>
+  <div class="card"><span>🔥</span><h3>Streak</h3><p>Coming soon</p></div>
+  <div class="card"><span>📈</span><h3>Progress</h3><p>Coming soon</p></div>
+  <div class="card"><span>🥗</span><h3>BMI & Diet</h3><p>Coming soon</p></div>
+</main>
+{% endblock %}

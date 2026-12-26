@@ -1,26 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GymMaster</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <nav><span class="logo">Gym<b>Master</b></span></nav>
-  <form class="card form" method="post">
-    <h2>{{ "Create account" if mode == "signup" else "Welcome back" }}</h2>
-    {% for msg in get_flashed_messages() %}<p class="error">{{ msg }}</p>{% endfor %}
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    {% if mode == "signup" %}<input name="name" placeholder="Name" required>{% endif %}
-    <input type="email" name="email" placeholder="Email" required>
-    <input type="password" name="password" placeholder="Password" minlength="6" required>
-    <button class="btn">{{ "Sign Up" if mode == "signup" else "Login" }}</button>
-    {% if mode == "signup" %}
-      <a href="{{ url_for('login') }}">Already account hai? Login</a>
-    {% else %}
-      <a href="{{ url_for('signup') }}">New ho? Sign Up</a>
-    {% endif %}
-  </form>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<form class="card form" method="post">
+  <h2>{{ {"signup": "Create account", "login": "Welcome back", "forgot": "Reset password"}[mode] }}</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if mode == "signup" %}<input name="name" placeholder="Full name" required>{% endif %}
+  <input type="email" name="email" placeholder="Email" required>
+  {% if mode == "forgot" %}<input name="code" placeholder="Recovery code" required>{% endif %}
+  <div class="pass">
+    <input type="password" name="password" placeholder="{{ 'New password' if mode == 'forgot' else 'Password' }}" minlength="6" required>
+    <button type="button" onclick="togglePassword(this)" aria-label="Show password">👁️</button>
+  </div>
+  {% if mode == "login" %}
+    <label><input type="checkbox" name="remember"> Remember me</label>
+    <a href="{{ url_for('forgot') }}">Forgot password?</a>
+  {% endif %}
+  <button class="btn">{{ {"signup": "Sign Up", "login": "Login", "forgot": "Reset"}[mode] }}</button>
+  {% if mode == "login" %}<a href="{{ url_for('signup') }}">New ho? Sign Up</a>
+  {% else %}<a href="{{ url_for('login') }}">Login par jao</a>{% endif %}
+</form>
+{% endblock %}
